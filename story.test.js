@@ -1,0 +1,31 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { encodeSample, sampleBytes, traceByte, reveal } from './story.js'
+
+test('the sender shows UTF-8 bytes and limits the animated preview to eight', () => {
+  assert.deepEqual(encodeSample('Aé'),{count:3,prefix:['41','C3','A9']})
+  assert.equal(encodeSample('😀').count,4)
+  assert.equal(encodeSample('123456789').prefix.length,8)
+  assert.deepEqual(encodeSample(''),{count:0,prefix:[]})
+})
+
+test('each sample byte survives the red-channel illustration in order', () => {
+  assert.equal(traceByte(0).bits,'10001111')
+  for (const [index,value] of sampleBytes.entries()) {
+    const trace = traceByte(index)
+    assert.equal(trace.extracted.length,8)
+    assert.equal(trace.restored,value)
+    trace.red.forEach((channel,i)=>{
+      assert.ok(Math.abs(channel-trace.original[i])<=1)
+      assert.equal(channel%2,Number(trace.bits[i]))
+    })
+  }
+})
+
+test('only the matching demo key reveals the current message', () => {
+  const text='Meet me at 7 PM.'
+  assert.equal(reveal(text,true).message,text)
+  assert.equal(reveal(text,false).status,'Verification failed')
+  assert.doesNotMatch(reveal(text,false).message,/Meet me/)
+  assert.equal(reveal('',true).status,'Empty message')
+})

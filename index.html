@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cifrado — Secure image messaging</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="mark" viewBox="0 0 40 40"><path d="M28 4H10Q4 4 4 10V30Q4 36 10 36H30Q36 36 36 30V17M5 29L15 18L23 26L28 21L36 29" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/><path d="M22 11h6v6h-6zM32 3h6v6h-6z" fill="currentColor"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0110 0v3M12 14v4"/></g></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+</svg>
+<header>
+<a class="brand" href="#overview"><svg><use href="#mark"/></svg>CIFRADO</a>
+<nav><a href="#overview">Overview</a><a href="#message">How it works</a><a href="#technology">Technology</a><a href="#experience">Experience</a></nav>
+<button class="launch open">Launch App <span>↗</span></button>
+</header>
+<div class="atmosphere"></div><div class="floor"></div>
+<div id="stage">
+<div id="model" tabindex="0" role="group" aria-label="3D camera and image. Drag or use arrow keys to rotate. Double click or press Home to reset.">
+<img class="fallback" alt="St Joseph Engineering College campus in Mangalore at sunset">
+<div class="rotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 17C-5 14 2 6 12 6s16 8 3 11m2-4-3 4 4 2"/></svg>Drag to rotate</div>
+<canvas id="lens" width="144" height="144"></canvas>
+</div>
+</div>
+<aside aria-label="Story navigation"></aside>
+<main>
+<section id="overview">
+<div class="copy">
+<small><i></i> Secure image messaging</small>
+<h1>Every image<br>has a <em>secret.</em></h1>
+<p>Encrypt your message. Hide it inside an image. Share a secret that only its intended recipient can reveal.</p>
+<div class="actions"><a class="primary" href="#message">Explore Cifrado <svg><use href="#arrow"/></svg></a><a class="secondary" href="#encryption"><b class="play">▶</b> See how it works</a></div>
+</div>
+<a class="scroll" href="#message"><span></span>Scroll to discover</a>
+</section>
+<section id="message"><div class="copy">
+<small>01 / Sender · Simulation</small><h2>Start with a<br><em>message.</em></h2>
+<div class="panel"><label for="secret">Try a sample message</label><textarea id="secret" maxlength="500" placeholder="Type sample text">Meet me at 7 PM.</textarea>
+<div class="row"><span id="count"></span><span id="byte-count"></span></div>
+<div class="trace"><span>UTF-8</span><code id="plain"></code></div></div>
+</div></section>
+<section id="encryption"><div class="copy">
+<small>02 / Encryption · Simulation</small><h2>Lock the<br><em>message.</em></h2>
+<p>UTF-8 turns your text into bytes. Encryption uses a key to turn those bytes into ciphertext. A tag lets the recipient check that the data is authentic.</p>
+<div class="panel"><div class="row">Sample ciphertext <svg><use href="#lock"/></svg></div>
+<div class="bytes" role="group" aria-label="Select a sample byte to follow"></div>
+<div class="trace">Follow one byte <code id="selected"></code></div></div>
+</div></section>
+<section id="embedding"><div class="copy"><small>03 / Pixel embedding · Simulation</small>
+<h2>One byte.<br><em>Eight pixels.</em></h2>
+<p>Each tile carries one bit. In this example, the last bit of a pixel’s red value stores a 0 or 1. The campus photo carries the message in its colors.</p>
+<div class="panel"><div class="row"><span id="byte-label"></span><span>Tap a bit</span></div>
+<div class="bytes" id="bits" role="group" aria-label="Inspect a bit"></div>
+<div class="trace"><span id="pixel-label"></span><code id="channel"></code></div></div>
+</div></section>
+<section id="preview"><div class="copy"><small>04 / Send the PNG · Simulation</small><h2>Same view.<br><em>Hidden text.</em></h2>
+<p>Drag to highlight the pixels carrying data. The sender shares the PNG as a file so resizing or compression won’t erase the bits.</p>
+<div class="row">Original <span>Highlighted pixels</span></div>
+<input id="split" type="range" value="50" aria-label="Original versus illustrated encoded layer">
+<button class="secondary open">Try the workspace ↗</button></div></section>
+<section id="extraction"><div class="copy"><small>05 / Extraction · Simulation</small><h2>Read the<br><em>pixels back.</em></h2>
+<p>The recipient opens the PNG and reads the last red bit from each selected pixel, in order. Eight bits form one ciphertext byte.</p>
+<div class="panel"><div class="row">Extracted bits <span>Base 16</span></div>
+<div class="trace"><code id="extracted"></code><span>→</span><code id="restored"></code></div>
+<div class="trace">Still encrypted <svg><use href="#lock"/></svg></div></div>
+</div></section>
+<section id="recovery"><div class="copy"><small>06 / Decryption · Simulation</small><h2>Reveal the<br><em>message.</em></h2>
+<p>The recipient’s key must pass the authentication check before the app can show the original text.</p>
+<div class="panel"><div class="keys" role="group" aria-label="Try a key in the simulation"><button id="match" aria-pressed="true">Matching key</button><button id="wrong" aria-pressed="false">Wrong key</button></div>
+<div aria-live="polite"><div class="trace" id="step"></div><blockquote></blockquote></div></div>
+</div></section>
+<section id="technology"><div class="wide"><small>Technology</small><h2>Built for <em>hidden communication.</em></h2>
+<div class="cards">
+<a href="#encryption"><svg><use href="#lock"/></svg><h3>Encryption</h3>Protect the text before placing it in an image.</a>
+<a href="#embedding"><b>⠿</b><h3>Steganography</h3>Store bits in small changes to RGB values.</a>
+<a href="#preview"><svg><use href="#mark"/></svg><h3>PNG export</h3>Preserve pixel values with lossless storage.</a>
+<a href="#recovery"><b>↺</b><h3>Recovery</h3>Extract, verify and read the message.</a>
+</div></div></section>
+<section id="experience"><div class="wide"><canvas id="logo" width="180" height="180"></canvas>
+<h2>Hide the message.<br><em>Not the image.</em></h2>
+<p>Explore the Cifrado workspace with a sample message.</p>
+<div class="actions"><button class="primary open">Start Cifrado <svg><use href="#arrow"/></svg></button><a href="#message" class="secondary">Explore the process</a></div></div></section>
+</main>
+<dialog aria-labelledby="title"><button id="close" aria-label="Close workspace">×</button>
+<small>Cifrado / Interactive demo</small><h3 id="title">Message workspace</h3>
+<p>Local simulation only. No encryption, embedding or file export. Use sample text.</p>
+<div class="workspace"><div>
+<div class="actions"><button id="encode">Encode</button><button id="decode">Decode</button></div>
+<label for="draft">Sample message</label><textarea maxlength="500" id="draft"></textarea><div id="length"></div>
+<label class="drop">Drop an image or browse<input type="file" accept="image/png,image/jpeg,image/webp"></label>
+<button class="primary" id="simulate">Preview encoding</button></div>
+<div><img id="picture" alt="Selected carrier preview"><progress id="pipeline" max="4" value="0"></progress><output aria-live="polite"></output></div></div>
+</dialog>
+<script type="module" src="./main.js"></script>
+</body></html>

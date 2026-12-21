@@ -37,7 +37,7 @@ The PNG needs to reach the recipient with its pixel values intact. Resizing or l
 
 ## Interactive introduction
 
-Open `dist/index.html` in Chrome or Edge after building. The standalone file contains the campus screenshot, fonts and 3D scene. Drag the camera to rotate it, double-click to reset, or focus it and use the arrow keys and Home. Scroll slowly through the message section to separate the camera, lens rings and sensor. Continue to the pixel grid, then reverse the scroll to reassemble the camera.
+The [interactive ui](./interactive%20ui/) folder contains the frontend, assets, tests and build configuration. After building, open `interactive ui/dist/index.html` in Chrome or Edge. The standalone file contains the campus screenshot, fonts and 3D scene. Drag the camera to rotate it, double-click to reset, or focus it and use the arrow keys and Home. Scroll slowly through the message section to separate the camera, lens rings and sensor. Continue to the pixel grid, then reverse the scroll to reassemble the camera.
 
 ### Follow a byte through the simulation
 
@@ -52,15 +52,16 @@ The UTF-8 conversion and eight example channel changes run locally. The cipherte
 
 ### Run from source
 
-With Node.js and npm installed, run these commands in PowerShell from the project folder.
+With Node.js and npm installed, run these commands in PowerShell from the repository root.
 
 ```powershell
+Set-Location -LiteralPath 'interactive ui'
 npm.cmd ci
 node --test story.test.js
 npm.cmd run dev
 ```
 
-Open the local URL printed by Vite. Run `npm.cmd run build` to regenerate the standalone page.
+Open the local URL printed by Vite. Run `npm.cmd run build` from `interactive ui` to regenerate the standalone page.
 
 - `index.html` defines the story sections and workspace. `style.css` provides responsive layouts with locally packaged Inter and Space Grotesk fonts.
 - `main.js` maps scrolling to story progress and handles the local demo. `scene.js` manages the Three.js lighting, model rotation and pixel blocks. `camera.js` builds the rangefinder body, glass, controls and lens assembly and animates each moving part.

@@ -79,3 +79,12 @@ Cargo currently reports a future Rust compatibility warning for proc-macro-error
 ## Whole files · version 1
 
 `src/attachment.rs` signs the raw file and both contact fingerprints under a separate format label. The signature and content are encrypted together with age. Only the format marker, approximate length and external filename are public. The receiver chooses the destination name. No path, extension or executable action comes from the sender. Empty inputs and files over 8 MiB are rejected. This format is separate from the public cover PNG.
+
+After verifying contacts, CM can protect a photo or document. Pa picks a new filename when restoring the plaintext. Never run an unexpected attachment.
+
+```powershell
+cargo run -- seal CM Pa ../carrier.png target/letter.cifrado
+cargo run -- unseal Pa CM target/letter.cifrado target/recovered.png
+```
+
+`seal` encrypts the whole file including embedded metadata. The recipient gets an exact copy, including any location data. Use a neutral outer filename. Output is never overwritten.

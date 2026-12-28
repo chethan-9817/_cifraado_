@@ -1,3 +1,4 @@
+mod attachment;
 mod pixels;
 mod message;
 mod profile;
@@ -159,6 +160,3 @@ mod tests {
         Ok(())
     }
 }
-
-
-

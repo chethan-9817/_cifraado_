@@ -1,4 +1,7 @@
-use crate::{Result, frame, profile::{Card, Profile}};
+use crate::{
+    Result, frame,
+    profile::{Card, Profile},
+};
 use ed25519_dalek::{Signature, Signer};
 use image::RgbaImage;
 use sha2::{Digest, Sha256};
@@ -48,7 +51,8 @@ pub fn open(image: &RgbaImage, me: &Profile, from: &Card) -> Result<Zeroizing<St
     let (signature, text) = packet.split_at_checked(64).ok_or("Incomplete message")?;
     let mut signed = Zeroizing::new(context(image, from, &me.card()));
     signed.extend(text);
-    from.verification.verify_strict(&signed, &Signature::from_slice(signature)?)?;
+    from.verification
+        .verify_strict(&signed, &Signature::from_slice(signature)?)?;
     Ok(Zeroizing::new(std::str::from_utf8(text)?.to_owned()))
 }
 

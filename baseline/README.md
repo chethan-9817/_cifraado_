@@ -88,3 +88,9 @@ cargo run -- unseal Pa CM target/letter.cifrado target/recovered.png
 ```
 
 `seal` encrypts the whole file including embedded metadata. The recipient gets an exact copy, including any location data. Use a neutral outer filename. Output is never overwritten.
+
+## Shared Android core
+
+`src/lib.rs` exposes the same PNG reader, contacts, message and file operations to both clients. `src/mobile.rs` adapts byte arrays to these operations and uses the Android-only `jni` dependency for Kotlin calls. The phone wraps the serialized private keys in its own protected storage. The desktop keeps using the passphrase-protected profile. Never exchange private keys. Exchange public cards only.
+
+Run `cargo test --locked` from this directory. The interoperability test uses the repository's carrier.png to check Android-format PNG creation, desktop verification and the reverse direction for whole files. Hardware and Android UI checks are separate.

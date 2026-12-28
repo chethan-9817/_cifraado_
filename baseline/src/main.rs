@@ -1,31 +1,9 @@
-mod attachment;
-mod frame;
-mod message;
 mod pixels;
-mod profile;
-
-use image::{ImageFormat, ImageReader, Limits, RgbaImage};
-use std::{env, error::Error, fs::File, io::BufWriter, io::Write, path::Path, process::ExitCode};
-
+use cifrado::{Result, attachment, frame, load_png, message, profile, save_png};
+#[cfg(test)]
+use image::RgbaImage;
+use std::{env, fs::File, io::Write, path::Path, process::ExitCode};
 const SAMPLE: u8 = 0x8f;
-type Result<T> = std::result::Result<T, Box<dyn Error>>;
-
-fn load_png(path: &Path) -> Result<RgbaImage> {
-    let mut reader = ImageReader::open(path)?;
-    reader.set_format(ImageFormat::Png);
-    let mut limits = Limits::default();
-    limits.max_image_width = Some(4096);
-    limits.max_image_height = Some(4096);
-    reader.limits(limits);
-    let image = reader.decode()?;
-    if !matches!(
-        image.color(),
-        image::ColorType::Rgb8 | image::ColorType::Rgba8
-    ) {
-        return Err("Use an 8-bit RGB or RGBA PNG.".into());
-    }
-    Ok(image.into_rgba8())
-}
 
 fn demo(input: &Path, output: &Path) -> Result<()> {
     let mut image = load_png(input)?;
@@ -51,13 +29,6 @@ fn demo(input: &Path, output: &Path) -> Result<()> {
         "Recovered 0x{recovered:02X} ({recovered:08b}) from {}",
         output.display()
     );
-    Ok(())
-}
-
-fn save_png(output: &Path, image: &RgbaImage) -> Result<()> {
-    let mut writer = BufWriter::new(File::create_new(output)?);
-    image.write_to(&mut writer, ImageFormat::Png)?;
-    writer.flush()?;
     Ok(())
 }
 

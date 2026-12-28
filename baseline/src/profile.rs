@@ -1,9 +1,17 @@
 use crate::Result;
-use age::{secrecy::{ExposeSecret, SecretString}, x25519};
+use age::{
+    secrecy::{ExposeSecret, SecretString},
+    x25519,
+};
 use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
-use rand::{rngs::OsRng, RngCore};
+use rand::{RngCore, rngs::OsRng};
 use sha2::{Digest, Sha256};
-use std::{env, fs::File, io::{Read, Write}, path::{Path, PathBuf}};
+use std::{
+    env,
+    fs::File,
+    io::{Read, Write},
+    path::{Path, PathBuf},
+};
 use zeroize::Zeroizing;
 
 pub struct Profile {
@@ -33,16 +41,25 @@ impl Profile {
         }
     }
 
-    fn lock(&self, password: SecretString) -> Result<Vec<u8>> {
+    pub(crate) fn serialize(&self) -> Zeroizing<Vec<u8>> {
         let mut data = Zeroizing::new(Vec::with_capacity(128));
         data.extend_from_slice(self.signing.as_bytes());
         data.extend_from_slice(self.secret.to_string().expose_secret().as_bytes());
-        Ok(age::encrypt(&age::scrypt::Recipient::new(password), &data)?)
+        data
+    }
+    fn lock(&self, password: SecretString) -> Result<Vec<u8>> {
+        Ok(age::encrypt(
+            &age::scrypt::Recipient::new(password),
+            &self.serialize(),
+        )?)
     }
 
     fn unlock(data: &[u8], password: SecretString) -> Result<Self> {
         let identity = age::scrypt::Identity::new(password);
         let plain = Zeroizing::new(age::decrypt(&identity, data)?);
+        Self::restore(&plain)
+    }
+    pub(crate) fn restore(plain: &[u8]) -> Result<Self> {
         let (seed, key) = plain.split_at_checked(32).ok_or("Invalid profile")?;
         Ok(Self {
             signing: SigningKey::from_bytes(seed.try_into()?),
@@ -52,13 +69,13 @@ impl Profile {
 }
 
 impl Card {
-    fn bytes(&self) -> Vec<u8> {
+    pub(crate) fn bytes(&self) -> Vec<u8> {
         let mut bytes = self.verification.to_bytes().to_vec();
         bytes.extend_from_slice(self.recipient.to_string().as_bytes());
         bytes
     }
 
-    fn parse(data: &[u8]) -> Result<Self> {
+    pub(crate) fn parse(data: &[u8]) -> Result<Self> {
         let (signing, encryption) = data.split_at_checked(32).ok_or("Incomplete card")?;
         let card = Self {
             verification: VerifyingKey::from_bytes(signing.try_into()?)?,
@@ -83,8 +100,12 @@ fn label(name: &str) -> Result<&str> {
 }
 
 pub fn directory(name: &str) -> Result<PathBuf> {
-    let root = env::var_os("LOCALAPPDATA").or_else(|| env::var_os("HOME")).ok_or("Missing home")?;
-    Ok(PathBuf::from(root).join("Cifrado").join(format!("profile-{}", label(name)?)))
+    let root = env::var_os("LOCALAPPDATA")
+        .or_else(|| env::var_os("HOME"))
+        .ok_or("Missing home")?;
+    Ok(PathBuf::from(root)
+        .join("Cifrado")
+        .join(format!("profile-{}", label(name)?)))
 }
 
 fn read_small(path: &Path) -> Result<Vec<u8>> {
@@ -97,7 +118,9 @@ fn read_small(path: &Path) -> Result<Vec<u8>> {
 }
 
 pub fn create(dir: &Path, export: &Path) -> Result<()> {
-    let first = Zeroizing::new(rpassword::prompt_password("New profile passphrase (15+ characters): ")?);
+    let first = Zeroizing::new(rpassword::prompt_password(
+        "New profile passphrase (15+ characters): ",
+    )?);
     let second = Zeroizing::new(rpassword::prompt_password("Repeat passphrase: ")?);
     if first.trim().chars().count() < 15 || first != second {
         return Err("Passphrase too short or entries differ".into());
@@ -144,7 +167,9 @@ pub fn contact(dir: &Path, me: &Profile, name: &str) -> Result<Card> {
     let bytes = read_small(&dir.join(format!("contact-{}", label(name)?)))?;
     let (sig, data) = bytes.split_at_checked(64).ok_or("Incomplete contact")?;
     let card = Card::parse(data)?;
-    me.signing.verifying_key().verify_strict(&record(name, &card)?, &Signature::from_slice(sig)?)?;
+    me.signing
+        .verifying_key()
+        .verify_strict(&record(name, &card)?, &Signature::from_slice(sig)?)?;
     Ok(card)
 }
 

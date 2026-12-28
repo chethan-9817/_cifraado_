@@ -1,4 +1,5 @@
 mod pixels;
+mod profile;
 mod frame;
 
 use image::{ImageFormat, ImageReader, Limits, RgbaImage};
@@ -51,6 +52,30 @@ fn save_png(output: &Path, image: &RgbaImage) -> Result<()> {
 fn run() -> Result<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.as_slice() {
+        [cmd, user, file] if cmd == "init" || cmd == "export" => {
+            let dir = profile::directory(user.to_str().ok_or("Invalid name")?)?;
+            if cmd == "init" {
+                profile::create(&dir, Path::new(file))
+            } else {
+                profile::export_card(&profile::load(&dir)?, Path::new(file))
+            }
+        }
+        [cmd, user, name, file, fingerprint] if cmd == "trust" => {
+            let dir = profile::directory(user.to_str().ok_or("Invalid name")?)?;
+            let me = profile::load(&dir)?;
+            let name = name.to_str().ok_or("Invalid name")?;
+            profile::trust(&dir, &me, name, Path::new(file), fingerprint.to_str().ok_or("Invalid fingerprint")?)?;
+            println!("Stored contact {name}");
+            Ok(())
+        }
+        [cmd, user, name] if cmd == "check" => {
+            let dir = profile::directory(user.to_str().ok_or("Invalid name")?)?;
+            let me = profile::load(&dir)?;
+            let name = name.to_str().ok_or("Invalid name")?;
+            println!("{name} {}", profile::contact(&dir, &me, name)?.fingerprint());
+            Ok(())
+        }
+
         [command, input, output] if command == "demo" => demo(Path::new(input), Path::new(output)),
         [command, input] if command == "read" => {
             let image = load_png(Path::new(input))?;
@@ -70,7 +95,7 @@ fn run() -> Result<()> {
             println!("Unverified public text {:?}", std::str::from_utf8(&bytes)?);
             Ok(())
         }
-        _ => Err("Usage: cifrado public-demo INPUT.png NEW.png TEXT | cifrado public-read INPUT.png | cifrado demo INPUT.png NEW.png | cifrado read INPUT.png".into()),
+        _ => Err("Usage: cifrado init|export USER CARD | trust USER NAME CARD FINGERPRINT | check USER NAME | public-demo INPUT.png NEW.png TEXT | cifrado public-read INPUT.png | cifrado demo INPUT.png NEW.png | cifrado read INPUT.png".into()),
     }
 }
 
@@ -110,4 +135,5 @@ mod tests {
         Ok(())
     }
 }
+
 

@@ -53,3 +53,25 @@ Use `cargo run -- export CM another.pub` to display your fingerprint again and w
 - sha2 computes SHA-256 fingerprints of both public keys together.
 - rpassword hides passphrase input. zeroize clears selected temporary secret buffers on drop.
 - Cargo optimizes dependencies during development to keep passphrase operations usable.
+
+## Send and open a signed message
+
+After both people verify each other, CM runs the first command. Enter a single line at the hidden prompt. Send target/message.png as an original attachment. Pa saves it as received.png and runs the second command.
+
+```powershell
+cargo run -- protect CM Pa ../carrier.png target/message.png
+cargo run -- open Pa CM received.png
+```
+
+`src/message.rs` signs the text, both public key fingerprints and a digest of the cover with Ed25519. The cover digest excludes the low bit of every red channel. The age library encrypts the signed packet for Pa. The CFE1 frame stores the ciphertext. Only after decryption and signature verification does the CLI display the locally verified sender label and text.
+
+**Research prototype. Use test data only.** The cover remains public. The frame reveals that a payload exists and its size. Changes to unused red low bits can go unnoticed. The terminal displays recovered text and may retain it. A valid file can be replayed. There is no forward secrecy, revocation, Android client or protection against recipient copying. This protocol has not been independently audited.
+
+### Checks
+
+- [x] Unicode, capacity and invalid length
+- [x] Profile protection, fingerprint mismatch and contact substitution
+- [x] Saved encrypted PNG, wrong recipient, forged sender, changed cover and ciphertext
+- [ ] Test original file delivery across two devices and compare their results
+
+Cargo currently reports a future Rust compatibility warning for proc-macro-error2 2.0.1 via age. Recheck on dependency upgrades.

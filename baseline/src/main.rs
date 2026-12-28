@@ -1,4 +1,5 @@
 mod pixels;
+mod message;
 mod profile;
 mod frame;
 
@@ -52,6 +53,29 @@ fn save_png(output: &Path, image: &RgbaImage) -> Result<()> {
 fn run() -> Result<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.as_slice() {
+        [cmd, user, name, input, output] if cmd == "protect" => {
+            let dir = profile::directory(user.to_str().ok_or("Invalid name")?)?;
+            let me = profile::load(&dir)?;
+            let to = profile::contact(&dir, &me, name.to_str().ok_or("Invalid name")?)?;
+            let mut image = load_png(Path::new(input))?;
+            let text = zeroize::Zeroizing::new(rpassword::prompt_password("Private message (hidden): ")?);
+            message::protect(&mut image, &me, &to, &text)?;
+            save_png(Path::new(output), &image)?;
+            println!("Encrypted text saved. The cover photo is public. Share as a file.");
+            Ok(())
+        }
+        [cmd, user, name, input] if cmd == "open" => {
+            let dir = profile::directory(user.to_str().ok_or("Invalid name")?)?;
+            let me = profile::load(&dir)?;
+            let name = name.to_str().ok_or("Invalid name")?;
+            let from = profile::contact(&dir, &me, name)?;
+            let image = load_png(Path::new(input))?;
+            let text = message::open(&image, &me, &from)
+                .map_err(|_| "Cannot decrypt or verify this message")?;
+            println!("From {name} (verified) {:?}", text.as_str());
+            Ok(())
+        }
+
         [cmd, user, file] if cmd == "init" || cmd == "export" => {
             let dir = profile::directory(user.to_str().ok_or("Invalid name")?)?;
             if cmd == "init" {
@@ -95,7 +119,7 @@ fn run() -> Result<()> {
             println!("Unverified public text {:?}", std::str::from_utf8(&bytes)?);
             Ok(())
         }
-        _ => Err("Usage: cifrado init|export USER CARD | trust USER NAME CARD FINGERPRINT | check USER NAME | public-demo INPUT.png NEW.png TEXT | cifrado public-read INPUT.png | cifrado demo INPUT.png NEW.png | cifrado read INPUT.png".into()),
+        _ => Err("Usage: cifrado protect USER TO INPUT.png NEW.png | open USER FROM INPUT.png | init|export USER CARD | trust USER NAME CARD FINGERPRINT | check USER NAME | public-demo INPUT.png NEW.png TEXT | cifrado public-read INPUT.png | cifrado demo INPUT.png NEW.png | cifrado read INPUT.png".into()),
     }
 }
 
@@ -135,5 +159,6 @@ mod tests {
         Ok(())
     }
 }
+
 
 

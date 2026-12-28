@@ -75,4 +75,4 @@ Open the local URL printed by Vite. Run `npm.cmd run build` to regenerate the st
 3. Open Start Cifrado. Choose a local image and run both preview modes. Close the workspace with Escape.
 4. Repeat on a narrow screen and check that the model clears the text and buttons. With WebGL disabled, check that the campus screenshot still appears.
 
-See the [Rust companion](baseline/README.md) for PNG messaging exercises.
+The [Rust companion](baseline/README.md) signs and encrypts text for a verified contact inside a public PNG. This research CLI runs separately from the web demo. Use test data only.

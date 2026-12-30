@@ -1,0 +1,11 @@
+<resources>
+    <string name="working">Working…</string>
+    <string name="invalid_card_fields">Choose a card and a new name using 1–32 letters or digits.</string>
+    <string name="verified_name">Verified %1$s</string>
+    <string name="verify_first">Compare and confirm every group first.</string>
+    <string name="selected">File selected</string>
+    <string name="complete_fields">Choose a file and complete the message if needed.</string>
+    <string name="too_long">Choose a shorter message.</string>
+    <string name="saved">Saved</string>
+    <string name="confirm_groups">All eight groups match on both devices</string>
+</resources>

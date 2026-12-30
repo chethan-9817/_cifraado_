@@ -174,10 +174,11 @@ document.querySelectorAll('.open').forEach(button=>button.onclick=()=>{
   dialog.scrollTop=0
   document.body.style.overflow='hidden'
 })
+if(location.origin==='http://127.0.0.1:4173') find('#laptop-open').href='/app'
 find('#android-open').onclick=event=>{
   if(!/Android/i.test(navigator.userAgent)){
     event.preventDefault()
-    find('#launch-help').textContent='Open this page on your Android device with Cifrado installed. On desktop, use the setup guide.'
+    find('#launch-help').textContent='Open this page on your Android device with Cifrado installed. On desktop, choose Open on this laptop.'
   }
 }
 find('#sample').onclick=()=>{

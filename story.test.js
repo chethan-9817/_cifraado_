@@ -44,3 +44,10 @@ test('Android launch targets the companion and falls back to its setup guide', a
   assert.equal(decodeURIComponent(guide),'https://github.com/chethan-9817/_cifraado_/tree/feature/companion/android')
   assert.ok(html.includes(`href="${decodeURIComponent(guide)}"`))
 })
+
+test('the introduction offers the local laptop workspace alongside Android', async () => {
+  const {readFile} = await import('node:fs/promises')
+  const html = await readFile(new URL('./index.html',import.meta.url),'utf8')
+  assert.match(html,/id="laptop-open" href="http:\/\/127\.0\.0\.1:4173\/app"/)
+  assert.match(html,/id="android-open"/)
+})

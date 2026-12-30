@@ -81,25 +81,26 @@
 </div></div></section>
 <section id="experience"><div class="wide"><canvas id="logo" width="180" height="180"></canvas>
 <h2>Hide the message.<br><em>Not the image.</em></h2>
-<p>Set up the Android companion or explore the browser simulation.</p>
+<p>Open your private workspace on this laptop or connect an Android device.</p>
 <div class="actions"><button class="primary open">Start Cifrado <svg><use href="#arrow"/></svg></button><a href="#message" class="secondary">Explore the process</a></div></div></section>
 </main>
 <dialog aria-labelledby="title"><button id="close" aria-label="Close workspace">×</button>
 <div id="setup">
-<small>Cifrado / Android companion</small>
+<small>Cifrado / Laptop + Android</small>
 <h3 id="title">Your first exchange</h3>
-<p>Both people need Cifrado. Install the local research build on Android and use sample data.</p>
+<p>Start on this laptop or an Android phone. Both people need a profile. Use sample data.</p>
 <ol class="steps">
 <li><strong>Exchange public cards</strong><p>In My public card, share the .pub file. Each person needs the other's card.</p></li>
 <li><strong>Compare in person</strong><p>Choose Verify a contact. Match all eight groups with their screen before trusting the card.</p></li>
 <li><strong>Send as a file</strong><p>Protect the whole file for a private photo, or put private text in a visible PNG. The recipient chooses Open protected file or PNG and selects the sender.</p></li>
 </ol>
 <div class="actions">
-<a class="primary" id="android-open" href="intent://start#Intent;scheme=cifrado;package=app.cifrado.companion;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fchethan-9817%2F_cifraado_%2Ftree%2Ffeature%2Fcompanion%2Fandroid;end">Open on Android ↗</a>
+<a class="primary" id="laptop-open" href="http://127.0.0.1:4173/app">Open on this laptop →</a>
+<a class="secondary" id="android-open" href="intent://start#Intent;scheme=cifrado;package=app.cifrado.companion;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fchethan-9817%2F_cifraado_%2Ftree%2Ffeature%2Fcompanion%2Fandroid;end">Open on Android ↗</a>
 <a class="secondary" href="https://github.com/chethan-9817/_cifraado_/tree/feature/companion/android" target="_blank" rel="noopener">Setup guide ↗</a>
 <button class="secondary" id="sample">Try simulation</button>
 </div>
-<p id="launch-help">On a computer? Use the setup guide or try the browser simulation. The APK stays local.</p>
+<p id="launch-help">Run npm run laptop from the project folder to enable the local workspace. The simulation uses sample data.</p>
 </div>
 <div id="sample-workspace" hidden>
 <small>Cifrado / Interactive demo</small><h3 id="sample-title">Message workspace</h3>

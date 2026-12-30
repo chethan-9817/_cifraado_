@@ -1,5 +1,7 @@
 pub mod attachment;
 pub mod frame;
+#[cfg(not(target_os = "android"))]
+pub mod laptop;
 pub mod message;
 #[cfg(any(test, target_os = "android"))]
 mod mobile;

@@ -125,11 +125,19 @@ pub fn create(dir: &Path, export: &Path) -> Result<()> {
     if first.trim().chars().count() < 15 || first != second {
         return Err("Passphrase too short or entries differ".into());
     }
+    let profile = initialize(dir, first.as_str())?;
+    export_card(&profile, export)
+}
+
+pub(crate) fn initialize(dir: &Path, password: &str) -> Result<Profile> {
+    if password.trim().chars().count() < 15 {
+        return Err("Use at least 15 characters".into());
+    }
     let profile = Profile::generate();
-    let locked = profile.lock(first.as_str().into())?;
+    let locked = profile.lock(password.into())?;
     std::fs::create_dir_all(dir)?;
     File::create_new(dir.join("private.age"))?.write_all(&locked)?;
-    export_card(&profile, export)
+    Ok(profile)
 }
 
 pub fn export_card(profile: &Profile, path: &Path) -> Result<()> {
@@ -140,9 +148,13 @@ pub fn export_card(profile: &Profile, path: &Path) -> Result<()> {
 }
 
 pub fn load(dir: &Path) -> Result<Profile> {
-    let data = read_small(&dir.join("private.age"))?;
     let password = rpassword::prompt_password("Profile passphrase: ")?;
-    Profile::unlock(&data, password.into())
+    unlock_profile(dir, password.into())
+}
+
+pub(crate) fn unlock_profile(dir: &Path, password: SecretString) -> Result<Profile> {
+    let data = read_small(&dir.join("private.age"))?;
+    Profile::unlock(&data, password)
 }
 
 // A local signature binds the chosen name to the exact card verified in person.
@@ -153,7 +165,17 @@ fn record(name: &str, card: &Card) -> Result<Vec<u8>> {
 }
 
 pub fn trust(dir: &Path, me: &Profile, name: &str, path: &Path, expected: &str) -> Result<()> {
-    let card = Card::parse(&read_small(path)?)?;
+    trust_card(dir, me, name, &read_small(path)?, expected)
+}
+
+pub(crate) fn trust_card(
+    dir: &Path,
+    me: &Profile,
+    name: &str,
+    data: &[u8],
+    expected: &str,
+) -> Result<()> {
+    let card = Card::parse(data)?;
     if !card.fingerprint().eq_ignore_ascii_case(expected) {
         return Err("Fingerprint mismatch. Contact was not added.".into());
     }

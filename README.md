@@ -1,14 +1,18 @@
 # Cifrado
 
-Send encrypted text inside a **public PNG**, or protect an entire photo or document as a **.cifrado** attachment. Exchange public cards and compare fingerprints in person first. Share the original file through a messaging app you already use.
+Send signed, encrypted text in a **public PNG**, or protect a whole photo or document as a **.cifrado** file. Share the original attachment using an app you already use.
 
-- [Android setup and first exchange](android/README.md) covers the Kotlin client and local APK build.
-- [Rust CLI and tests](baseline/README.md) explains the shared core, signatures and file formats.
+## Run on a laptop
 
-## Interactive introduction
+Install Node.js with npm and stable Rust with Cargo. From the project root in PowerShell run
 
-Run `npm.cmd ci` and `npm.cmd run dev` from the root. Drag the camera and scroll through the pixel story. **Get started** opens setup. **Try simulation** uses sample data. The browser does not encrypt files.
+```powershell
+npm.cmd ci
+npm.cmd run laptop
+```
 
-Run `node --test story.test.js` to check the animation data and Android launch link. Use `npm.cmd run build` to generate the standalone page.
+Open [Cifrado Laptop](http://127.0.0.1:4173/app) or start with the [3D introduction](http://127.0.0.1:4173/). The introduction simulates the process. The laptop workspace uses the local Rust core.
+
+[First exchange on a laptop](laptop/README.md) · [Android setup](android/README.md) · [Rust CLI](baseline/README.md)
 
 Research prototype for sample data only. No published APK, key recovery or independent security audit.

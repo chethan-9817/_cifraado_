@@ -35,6 +35,8 @@ fn demo(input: &Path, output: &Path) -> Result<()> {
 fn run() -> Result<()> {
     let args: Vec<_> = env::args_os().skip(1).collect();
     match args.as_slice() {
+        #[cfg(not(target_os = "android"))]
+        [cmd] if cmd == "laptop" => cifrado::laptop::run(),
         [cmd, user, name, input, output] if cmd == "seal" || cmd == "unseal" => {
             let dir = profile::directory(user.to_str().ok_or("Invalid name")?)?;
             let me = profile::load(&dir)?;

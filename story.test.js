@@ -29,3 +29,18 @@ test('only the matching demo key reveals the current message', () => {
   assert.doesNotMatch(reveal(text,false).message,/Meet me/)
   assert.equal(reveal('',true).status,'Empty message')
 })
+
+test('Android launch targets the companion and falls back to its setup guide', async () => {
+  const {readFile} = await import('node:fs/promises')
+  const read = path => readFile(new URL(path,import.meta.url),'utf8')
+  const [html,manifest,gradle] = await Promise.all([
+    read('./index.html'), read('./android/src/main/AndroidManifest.xml'), read('./android/build.gradle')
+  ])
+  const intent = html.match(/href="intent:\/\/(\w+)#Intent;scheme=([\w.]+);package=([\w.]+);S.browser_fallback_url=([^;]+);end"/)
+  assert.ok(intent)
+  const [,host,scheme,app,guide] = intent
+  assert.ok(manifest.includes(`android:scheme="${scheme}" android:host="${host}"`))
+  assert.ok(gradle.includes(`applicationId '${app}'`))
+  assert.equal(decodeURIComponent(guide),'https://github.com/chethan-9817/_cifraado_/tree/feature/companion/android')
+  assert.ok(html.includes(`href="${decodeURIComponent(guide)}"`))
+})

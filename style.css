@@ -120,3 +120,10 @@ small{font-size:10px}
 dialog{padding:24px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+.steps {padding:0;list-style:none;counter-reset:step;display:grid;gap:10px;margin:20px 0}
+.steps li {counter-increment:step;position:relative;padding:15px 16px 15px 64px;border-radius:14px;background:#f4e8d9}
+.steps li:before {content:counter(step,decimal-leading-zero);position:absolute;left:18px;color:#904925;font:600 19px monospace}
+.steps li p {margin:5px 0 0;line-height:1.45}
+#launch-help {font-size:13px;margin:14px 0 0}
+#setup [hidden],dialog [hidden] {display:none}

@@ -15,7 +15,7 @@
 <header>
 <a class="brand" href="#overview"><svg><use href="#mark"/></svg>CIFRADO</a>
 <nav><a href="#overview">Overview</a><a href="#message">How it works</a><a href="#technology">Technology</a><a href="#experience">Experience</a></nav>
-<button class="launch open">Launch App <span>↗</span></button>
+<button class="launch open">Get started <span>↗</span></button>
 </header>
 <div class="atmosphere"></div><div class="floor"></div>
 <div id="stage">
@@ -60,7 +60,7 @@
 <p>Drag to highlight the pixels carrying data. The sender shares the PNG as a file so resizing or compression won’t erase the bits.</p>
 <div class="row">Original <span>Highlighted pixels</span></div>
 <input id="split" type="range" value="50" aria-label="Original versus illustrated encoded layer">
-<button class="secondary open">Try the workspace ↗</button></div></section>
+<button class="secondary open">Get started ↗</button></div></section>
 <section id="extraction"><div class="copy"><small>05 / Extraction · Simulation</small><h2>Read the<br><em>pixels back.</em></h2>
 <p>The recipient opens the PNG and reads the last red bit from each selected pixel, in order. Eight bits form one ciphertext byte.</p>
 <div class="panel"><div class="row">Extracted bits <span>Base 16</span></div>
@@ -81,11 +81,28 @@
 </div></div></section>
 <section id="experience"><div class="wide"><canvas id="logo" width="180" height="180"></canvas>
 <h2>Hide the message.<br><em>Not the image.</em></h2>
-<p>Explore the Cifrado workspace with a sample message.</p>
+<p>Set up the Android companion or explore the browser simulation.</p>
 <div class="actions"><button class="primary open">Start Cifrado <svg><use href="#arrow"/></svg></button><a href="#message" class="secondary">Explore the process</a></div></div></section>
 </main>
 <dialog aria-labelledby="title"><button id="close" aria-label="Close workspace">×</button>
-<small>Cifrado / Interactive demo</small><h3 id="title">Message workspace</h3>
+<div id="setup">
+<small>Cifrado / Android companion</small>
+<h3 id="title">Your first exchange</h3>
+<p>Both people need Cifrado. Install the local research build on Android and use sample data.</p>
+<ol class="steps">
+<li><strong>Exchange public cards</strong><p>In My public card, share the .pub file. Each person needs the other's card.</p></li>
+<li><strong>Compare in person</strong><p>Choose Verify a contact. Match all eight groups with their screen before trusting the card.</p></li>
+<li><strong>Send as a file</strong><p>Protect the whole file for a private photo, or put private text in a visible PNG. The recipient chooses Open protected file or PNG and selects the sender.</p></li>
+</ol>
+<div class="actions">
+<a class="primary" id="android-open" href="intent://start#Intent;scheme=cifrado;package=app.cifrado.companion;S.browser_fallback_url=https%3A%2F%2Fgithub.com%2Fchethan-9817%2F_cifraado_%2Ftree%2Ffeature%2Fcompanion%2Fandroid;end">Open on Android ↗</a>
+<a class="secondary" href="https://github.com/chethan-9817/_cifraado_/tree/feature/companion/android" target="_blank" rel="noopener">Setup guide ↗</a>
+<button class="secondary" id="sample">Try simulation</button>
+</div>
+<p id="launch-help">On a computer? Use the setup guide or try the browser simulation. The APK stays local.</p>
+</div>
+<div id="sample-workspace" hidden>
+<small>Cifrado / Interactive demo</small><h3 id="sample-title">Message workspace</h3>
 <p>Local simulation only. No encryption, embedding or file export. Use sample text.</p>
 <div class="workspace"><div>
 <div class="actions"><button id="encode">Encode</button><button id="decode">Decode</button></div>
@@ -93,6 +110,6 @@
 <label class="drop">Drop an image or browse<input type="file" accept="image/png,image/jpeg,image/webp"></label>
 <button class="primary" id="simulate">Preview encoding</button></div>
 <div><img id="picture" alt="Selected carrier preview"><progress id="pipeline" max="4" value="0"></progress><output aria-live="polite"></output></div></div>
-</dialog>
+</div></dialog>
 <script type="module" src="./main.js"></script>
 </body></html>

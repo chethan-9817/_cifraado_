@@ -167,15 +167,37 @@ draft.oninput=()=>{
   reset()
 }
 document.querySelectorAll('.open').forEach(button=>button.onclick=()=>{
+  find('#setup').hidden=false
+  find('#sample-workspace').hidden=true
+  dialog.setAttribute('aria-labelledby','title')
+  dialog.showModal()
+  dialog.scrollTop=0
+  document.body.style.overflow='hidden'
+})
+find('#android-open').onclick=event=>{
+  if(!/Android/i.test(navigator.userAgent)){
+    event.preventDefault()
+    find('#launch-help').textContent='Open this page on your Android device with Cifrado installed. On desktop, use the setup guide.'
+  }
+}
+find('#sample').onclick=()=>{
+  find('#setup').hidden=true
+  find('#sample-workspace').hidden=false
+  dialog.setAttribute('aria-labelledby','sample-title')
+  dialog.scrollTop=0
   draft.value=message.value
   draft.oninput()
   mode(false)
-  dialog.showModal()
-  document.body.style.overflow='hidden'
-})
+  draft.focus()
+}
 find('#close').onclick=()=>dialog.close()
 dialog.onclose=()=>{
   reset()
+  if(url) URL.revokeObjectURL(url)
+  url=undefined
+  find('#picture').src=photo
+  find('input[type=file]').value=''
+  draft.value=''
   document.body.style.overflow=''
 }
 find('#encode').onclick=()=>mode(false)
